@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "spotify:auth": "node --env-file=.env.local scripts/spotify-auth.mjs"
+    "spotify:auth": "node --env-file=.env.local scripts/spotify-auth.mjs",
+    "steps:log": "node --env-file=.env.local scripts/steps-log.mjs"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",

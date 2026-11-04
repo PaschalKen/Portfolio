@@ -62,6 +62,7 @@ Samsung Health ──▶ Health Connect          (Android's on-device health sto
 
 - **`POST /api/steps`** (`src/app/api/steps/route.ts`) accepts `{ "days": [{ "date": "2026-10-29", "steps": 6240 }] }`. It checks a shared secret (`Authorization: Bearer …`, compared in constant time), validates every date and count, saves to Upstash, then calls `revalidateTag("steps")` so the next visit shows the new number immediately.
 - **Self-healing:** the phone resends the last 7 days on every upload, so a missed hour or a day offline fixes itself on the next successful send.
+- **Audit trail:** every upload is also logged to the Redis list `steps:log` (time, `manual` or `scheduled` from the app's `X-Steps-Trigger` header, latest day's count; last 500 kept). Run `npm run steps:log` (or `npm run steps:log -- 200`) to see recent uploads, the gaps between them, and a 24-hour summary of how often the hourly job actually ran.
 - **Storage** (`src/lib/steps.ts`): one Redis hash, `steps:daily`, mapping date → steps. The tile shows the latest day (labelled "today" when it is today in the visitor's time zone) and the total for the last 7 calendar days.
 - **Health Connect de-duplicates** watch and phone steps, so the numbers match Samsung Health.
 

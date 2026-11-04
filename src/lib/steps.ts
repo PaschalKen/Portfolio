@@ -33,6 +33,21 @@ export async function saveSteps(days: StepsDay[]) {
   await redis("", ["HSET", DAILY_KEY, ...fields]);
 }
 
+// Audit trail of uploads, newest first, so upload frequency can be checked (`npm run steps:log`).
+export const LOG_KEY = "steps:log";
+const LOG_LIMIT = 500;
+
+/** "manual" = Send now in the app; "scheduled" = the hourly background job; "unknown" = older app builds. */
+export type UploadTrigger = "manual" | "scheduled" | "unknown";
+export type UploadLogEntry = { at: string; trigger: UploadTrigger; latestDate: string; latestSteps: number; days: number };
+
+export async function logUpload(entry: UploadLogEntry) {
+  await redis("/pipeline", [
+    ["LPUSH", LOG_KEY, JSON.stringify(entry)],
+    ["LTRIM", LOG_KEY, "0", String(LOG_LIMIT - 1)],
+  ]);
+}
+
 /** Latest day plus the 7-day total. Never throws: a storage outage just hides the tile. */
 export async function getSteps(): Promise<StepsSummary | null> {
   "use cache";

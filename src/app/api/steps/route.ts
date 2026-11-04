@@ -1,10 +1,11 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
-import { saveSteps, STEPS_TAG, type StepsDay } from "@/lib/steps";
+import { logUpload, saveSteps, STEPS_TAG, type StepsDay, type UploadTrigger } from "@/lib/steps";
 
 // Called by the steps-uploader app on the phone:
 //   POST /api/steps
 //   Authorization: Bearer <STEPS_API_KEY>
+//   X-Steps-Trigger: manual | scheduled   (optional, for the audit log)
 //   { "days": [{ "date": "2026-10-29", "steps": 6240 }, ...] }
 // The app resends the last few days each time, so a missed upload heals itself.
 
@@ -63,6 +64,22 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("[steps] save failed:", err instanceof Error ? err.message : err);
     return Response.json({ error: "storage unavailable" }, { status: 503 });
+  }
+
+  // Audit trail; a logging failure must never fail an upload that already saved.
+  const header = request.headers.get("x-steps-trigger");
+  const trigger: UploadTrigger = header === "manual" || header === "scheduled" ? header : "unknown";
+  const latest = days.reduce((a, b) => (b.date > a.date ? b : a));
+  try {
+    await logUpload({
+      at: new Date().toISOString(),
+      trigger,
+      latestDate: latest.date,
+      latestSteps: latest.steps,
+      days: days.length,
+    });
+  } catch (err) {
+    console.error("[steps] log failed:", err instanceof Error ? err.message : err);
   }
 
   // Next visit to /now reads the new numbers instead of the cached ones.
