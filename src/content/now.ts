@@ -27,7 +27,7 @@ export const now = {
     { group: "Carry", category: "Earbuds", name: "Samsung Galaxy Buds 3 Pro" },
     { group: "Desk", category: "Laptop", name: "MacBook Pro 14-inch (M5, 2025)" }, 
     { group: "Desk", category: "Keyboard", name: "Apple Magic Keyboard" },
-    { group: "Desk", category: "Mouse", name: "Uineer Ergonomic Mouse" },
+    { group: "Desk", category: "Mouse", name: "Logitech MX Vertical" },
   ] satisfies Gadget[],
   // TODO: YouTube creators worth following. The Watching section stays hidden while this is empty.
   creators: [] as Creator[],
